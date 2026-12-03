@@ -1,0 +1,60 @@
+{
+  "name": "eugene-erg/codeigniter-icu-i18n-translator",
+  "description": "CodeIgniter 4 integration for eugene-erg/icu-i18n-translator: the translator as a service, its memory in your database, spark commands to install the tables and translate app/Language",
+  "type": "library",
+  "license": "MIT",
+  "keywords": [
+    "i18n",
+    "icu",
+    "translation",
+    "codeigniter",
+    "codeigniter4",
+    "localization"
+  ],
+  "autoload": {
+    "psr-4": {
+      "EugeneErg\\CodeIgniterIcuI18nTranslator\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\": "tests/"
+    }
+  },
+  "minimum-stability": "stable",
+  "require": {
+    "php": "^8.2",
+    "codeigniter4/framework": "^4.6",
+    "eugene-erg/dbal-icu-i18n-translator": "^1.0",
+    "eugene-erg/icu-i18n-translator": "^4.4",
+    "eugene-erg/php-array-formatter-icu-i18n-translator": "^1.2",
+    "eugene-erg/sync-icu-i18n-translator": "^1.0"
+  },
+  "require-dev": {
+    "laravel/pint": "^1.32",
+    "phpstan/extension-installer": "^1.4",
+    "phpstan/phpstan": "^2.2",
+    "phpstan/phpstan-deprecation-rules": "^2.0",
+    "phpstan/phpstan-phpunit": "^2.1",
+    "phpstan/phpstan-strict-rules": "^2.1",
+    "phpunit/phpunit": "^12.5"
+  },
+  "config": {
+    "allow-plugins": {
+      "phpstan/extension-installer": true
+    },
+    "sort-packages": true
+  },
+  "scripts": {
+    "lint": "pint --test",
+    "fix": "pint",
+    "analyse": "phpstan analyse --memory-limit=1G",
+    "test": "phpunit",
+    "coverage": "XDEBUG_MODE=coverage phpunit --coverage-text --coverage-filter src",
+    "check": [
+      "@lint",
+      "@analyse",
+      "@test"
+    ]
+  }
+}
