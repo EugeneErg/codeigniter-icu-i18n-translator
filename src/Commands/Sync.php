@@ -43,7 +43,7 @@ final class Sync extends BaseCommand
     /**
      * @var string
      */
-    protected $usage = 'icu-i18n:sync [--source en] [--locale de,fr] [--dry-run] [--show-machine]';
+    protected $usage = 'icu-i18n:sync [--source en] [--locale de,fr] [--dry-run] [--show-machine] [--retranslate word]';
 
     /**
      * @var array<string, string>
@@ -53,7 +53,16 @@ final class Sync extends BaseCommand
         '--locale' => 'The languages to write, separated by commas (default: IcuI18n::$locales, then App::$supportedLocales).',
         '--dry-run' => 'List the files that would be written, translate nothing.',
         '--show-machine' => 'List the keys a provider translated.',
+        '--retranslate' => 'Translate the messages with these words, separated by commas, again, but for what people wrote.',
     ];
+
+    /**
+     * @return list<string> what an option lists, separated by commas
+     */
+    private static function listed(string|null $option): array
+    {
+        return array_values(array_filter(array_map(trim(...), explode(',', $option ?? '')), static fn (string $value): bool => $value !== ''));
+    }
 
     /**
      * @param array<int|string, string|null> $params
@@ -63,7 +72,7 @@ final class Sync extends BaseCommand
         $config = config('IcuI18n');
         $config = $config instanceof IcuI18n ? $config : new IcuI18n();
         $source = is_string($params['source'] ?? null) && $params['source'] !== '' ? $params['source'] : $config->sourceLocale();
-        $given = is_string($params['locale'] ?? null) ? array_values(array_filter(array_map(trim(...), explode(',', $params['locale'])), static fn (string $locale): bool => $locale !== '')) : [];
+        $given = self::listed($params['locale'] ?? null);
         $locales = $given !== [] ? $given : $config->targetLocales();
         $dryRun = array_key_exists('dry-run', $params);
 
@@ -74,7 +83,7 @@ final class Sync extends BaseCommand
         }
 
         try {
-            $result = Services::icuI18nSync()->sync($source, $locales, $dryRun);
+            $result = Services::icuI18nSync()->sync($source, $locales, $dryRun, self::listed($params['retranslate'] ?? null));
         } catch (TranslatorExceptionInterface $exception) {
             CLI::error($exception->getMessage());
 

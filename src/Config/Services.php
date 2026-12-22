@@ -11,6 +11,7 @@ use Doctrine\DBAL\Exception;
 use EugeneErg\CodeIgniterIcuI18nTranslator\Database\ConnectionFactory;
 use EugeneErg\DbalIcuI18nTranslator\DbalStorage;
 use EugeneErg\DbalIcuI18nTranslator\Tables;
+use EugeneErg\IcuI18nTranslator\Glossary;
 use EugeneErg\IcuI18nTranslator\Translator;
 use EugeneErg\SyncIcuI18nTranslator\CatalogSync;
 use InvalidArgumentException;
@@ -40,7 +41,7 @@ class Services extends BaseService
 
         $config = self::settings();
 
-        return self::icuI18nStorage()->translator($config->providers(), $config->formatters());
+        return self::icuI18nStorage()->translator($config->providers(), $config->formatters(), glossary: new Glossary($config->keep, $config->terms));
     }
 
     /**

@@ -114,7 +114,7 @@ final class CommandsTest extends CIUnitTestCase
         $output = $this->getStreamFilterBuffer();
         $this->assertStringContainsString("created   {$this->root}/Language/de/Shop.php (2 machine)", $output);
         $this->assertStringContainsString('greeting, cart.empty', $output);
-        $this->assertStringContainsString('1 file(s) written; 2 text(s) translated by a provider: review them (--show-machine).', $output);
+        $this->assertStringContainsString('1 file(s) written; 2 text(s) by a provider to review (--show-machine).', $output);
     }
 
     #[Test]
@@ -146,6 +146,17 @@ final class CommandsTest extends CIUnitTestCase
     }
 
     #[Test]
+    public function theWordsGivenAreTranslatedAgain(): void
+    {
+        command('icu-i18n:install');
+        command('icu-i18n:sync');
+        $this->resetStreamFilterBuffer();
+        command('icu-i18n:sync --retranslate "nothing, cart"');
+
+        $this->assertStringContainsString('Translated again: 1.', $this->getStreamFilterBuffer());
+    }
+
+    #[Test]
     public function syncTakesTheLanguagesGiven(): void
     {
         command('icu-i18n:install');
@@ -165,7 +176,7 @@ final class CommandsTest extends CIUnitTestCase
         $this->resetStreamFilterBuffer();
         command('icu-i18n:sync');
 
-        $this->assertStringContainsString('0 file(s) written; 2 text(s) translated by a provider', $this->getStreamFilterBuffer());
+        $this->assertStringContainsString('0 file(s) written; 2 text(s) by a provider', $this->getStreamFilterBuffer());
     }
 
     #[Test]
