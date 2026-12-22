@@ -9,20 +9,15 @@ use CodeIgniter\CLI\CLI;
 use EugeneErg\CodeIgniterIcuI18nTranslator\Config\IcuI18n;
 use EugeneErg\CodeIgniterIcuI18nTranslator\Config\Services;
 use EugeneErg\IcuI18nTranslator\Exceptions\TranslatorExceptionInterface;
-use EugeneErg\SyncIcuI18nTranslator\SyncAction;
-use EugeneErg\SyncIcuI18nTranslator\SyncedFile;
+use EugeneErg\SyncIcuI18nTranslator\SyncReport;
 
 use function array_filter;
 use function array_key_exists;
 use function array_map;
-use function array_sum;
 use function array_values;
 use function config;
-use function count;
 use function explode;
-use function implode;
 use function is_string;
-use function sprintf;
 use function trim;
 
 /**
@@ -79,31 +74,31 @@ final class Sync extends BaseCommand
         }
 
         try {
-            $results = Services::icuI18nSync()->sync($source, $locales, $dryRun);
+            $result = Services::icuI18nSync()->sync($source, $locales, $dryRun);
         } catch (TranslatorExceptionInterface $exception) {
             CLI::error($exception->getMessage());
 
             return EXIT_ERROR;
         }
 
-        foreach ($results as $result) {
-            $machine = count($result->machineKeys);
-            CLI::write(sprintf(
-                '%-9s %s%s',
-                $dryRun ? 'would be ' . $result->action->value : $result->action->value,
-                $result->path,
-                $machine === 0 ? '' : " ({$machine} machine)",
-            ));
+        $report = SyncReport::of($result, $dryRun, array_key_exists('show-machine', $params));
 
-            if ($machine > 0 && array_key_exists('show-machine', $params)) {
-                CLI::write('          ' . implode(', ', $result->machineKeys));
-            }
+        foreach ($report->lines as $line) {
+            CLI::write($line);
         }
 
-        if (!$dryRun) {
-            $written = count(array_filter($results, static fn (SyncedFile $result): bool => $result->action !== SyncAction::Unchanged));
-            $machine = array_sum(array_map(static fn (SyncedFile $result): int => count($result->machineKeys), $results));
-            CLI::write("{$written} file(s) written; {$machine} text(s) translated by a provider" . ($machine > 0 ? ': review them (--show-machine).' : '.'), 'green');
+        foreach ($report->warnings as $warning) {
+            CLI::write($warning, 'yellow');
+        }
+
+        if ($report->summary !== null) {
+            CLI::write($report->summary, 'green');
+        }
+
+        if ($report->error !== null) {
+            CLI::error($report->error);
+
+            return EXIT_ERROR;
         }
 
         return EXIT_SUCCESS;
