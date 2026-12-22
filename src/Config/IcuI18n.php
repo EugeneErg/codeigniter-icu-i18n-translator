@@ -61,6 +61,21 @@ class IcuI18n extends BaseConfig
      */
     public array $contexts = [];
 
+    /**
+     * Names no translation changes, whatever the provider: ['Acme Pay'].
+     *
+     * @var list<string>
+     */
+    public array $keep = [];
+
+    /**
+     * Words with a translation of their own, given to the providers that can follow them:
+     * ['checkout' => ['ru' => 'оформление заказа']].
+     *
+     * @var array<string, array<string, string>>
+     */
+    public array $terms = [];
+
     private static function app(): App
     {
         return config(App::class);
