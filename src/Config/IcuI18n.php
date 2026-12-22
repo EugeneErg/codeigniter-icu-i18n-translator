@@ -53,6 +53,14 @@ class IcuI18n extends BaseConfig
      */
     public string|null $syncRoot = null;
 
+    /**
+     * What messages are about, for texts that need more than one translation, by their keys: "*" is any part of one,
+     * and the first that fits counts: 'Orders.status.*' => 'state of an order'.
+     *
+     * @var array<string, string>
+     */
+    public array $contexts = [];
+
     private static function app(): App
     {
         return config(App::class);
@@ -111,6 +119,6 @@ class IcuI18n extends BaseConfig
      */
     public function patterns(): array
     {
-        return [new FilePattern('Language/{locale}/{path}.php', 'php', 'Language/{path}.php')];
+        return [new FilePattern('Language/{locale}/{path}.php', 'php', 'Language/{path}.php', keys: '{path}.')];
     }
 }

@@ -8,11 +8,13 @@ use CodeIgniter\Config\Factories;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\StreamFilterTrait;
 use Config\App;
+use EugeneErg\CodeIgniterIcuI18nTranslator\Config\IcuI18n;
 use EugeneErg\CodeIgniterIcuI18nTranslator\Config\Services;
 use PHPUnit\Framework\Attributes\Test;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
+use Tests\Support\RefusingTranslator;
 use Tests\Support\TestConfig;
 
 use function command;
@@ -113,6 +115,34 @@ final class CommandsTest extends CIUnitTestCase
         $this->assertStringContainsString("created   {$this->root}/Language/de/Shop.php (2 machine)", $output);
         $this->assertStringContainsString('greeting, cart.empty', $output);
         $this->assertStringContainsString('1 file(s) written; 2 text(s) translated by a provider: review them (--show-machine).', $output);
+    }
+
+    #[Test]
+    public function whatIsLeftOutAndUnusedContextsAreTold(): void
+    {
+        $config = new class() extends IcuI18n {
+            public string|null $url = 'pdo-sqlite:///:memory:';
+
+            /**
+             * @var array<string, string>
+             */
+            public array $contexts = ['Shop.cart.*' => 'a shopping cart', 'cart.*' => 'a typo'];
+
+            public function providers(): array
+            {
+                return [new RefusingTranslator()];
+            }
+        };
+        $config->syncRoot = $this->root;
+        Factories::injectMock('config', 'IcuI18n', $config);
+
+        command('icu-i18n:install');
+        command('icu-i18n:sync');
+
+        $output = $this->getStreamFilterBuffer();
+        $this->assertStringContainsString('Not written: cart.empty of', $output);
+        $this->assertStringContainsString('No message has these keys of the contexts: cart.*.', $output);
+        $this->assertStringContainsString('2 translation(s) were left out', $output);
     }
 
     #[Test]

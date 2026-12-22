@@ -81,7 +81,7 @@ class Services extends BaseService
 
         $config = self::settings();
 
-        return new CatalogSync(self::icuI18nTranslator(), $config->syncRoot ?? self::appDirectory(), $config->patterns());
+        return new CatalogSync(self::icuI18nTranslator(), $config->syncRoot ?? self::appDirectory(), $config->patterns(), $config->contexts);
     }
 
     /**
