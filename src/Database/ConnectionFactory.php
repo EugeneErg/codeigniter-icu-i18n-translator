@@ -17,7 +17,7 @@ use function strtolower;
 
 /**
  * A Doctrine DBAL connection to the database of a group of app/Config/Database.php: the same server and
- * credentials, through PDO (pdo_mysql, pdo_pgsql, pdo_sqlite or pdo_sqlsrv must be installed).
+ * credentials, through PDO (pdo_mysql, pdo_pgsql or pdo_sqlite must be installed).
  */
 final class ConnectionFactory
 {
@@ -25,7 +25,6 @@ final class ConnectionFactory
         'mysqli' => 'pdo_mysql',
         'postgre' => 'pdo_pgsql',
         'sqlite3' => 'pdo_sqlite',
-        'sqlsrv' => 'pdo_sqlsrv',
     ];
 
     /**
@@ -40,7 +39,7 @@ final class ConnectionFactory
      * @param array<string, mixed> $group a group of app/Config/Database.php
      *
      * @throws Exception
-     * @throws InvalidArgumentException a CodeIgniter driver with no PDO counterpart (OCI8: give a URL instead)
+     * @throws InvalidArgumentException a database the translator has no tables for: SQL Server, Oracle
      */
     public static function fromGroup(array $group): Connection
     {
@@ -52,7 +51,7 @@ final class ConnectionFactory
      *
      * @param array<string, mixed> $group
      *
-     * @return array{driver: 'pdo_mysql'|'pdo_pgsql'|'pdo_sqlite'|'pdo_sqlsrv', host?: string, user?: string, password?: string, dbname?: string, port?: int, charset?: string, path?: string, memory?: bool}
+     * @return array{driver: 'pdo_mysql'|'pdo_pgsql'|'pdo_sqlite', host?: string, user?: string, password?: string, dbname?: string, port?: int, charset?: string, path?: string, memory?: bool}
      *
      * @throws InvalidArgumentException
      */
@@ -60,7 +59,7 @@ final class ConnectionFactory
     {
         $ciDriver = is_string($group['DBDriver'] ?? null) ? $group['DBDriver'] : '';
         $driver = self::DRIVERS[strtolower($ciDriver)] ?? throw new InvalidArgumentException(
-            "No PDO driver for the database driver \"{$ciDriver}\": set IcuI18n::\$url to a Doctrine DBAL URL.",
+            "The translator keeps its tables in MySQL, MariaDB, PostgreSQL or SQLite, not in the database of the driver \"{$ciDriver}\": set IcuI18n::\$url to the Doctrine DBAL URL of one.",
         );
         $database = self::text($group, 'database');
 

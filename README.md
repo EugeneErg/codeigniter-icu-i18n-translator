@@ -21,7 +21,9 @@ php spark icu-i18n:install
 CodeIgniter finds the commands and services of the package by itself (`Config\Modules::$discoverInComposer`,
 on by default). The tables go in the `default` database group through
 [Doctrine DBAL](https://github.com/EugeneErg/dbal-icu-i18n-translator), so the PDO extension of your
-database must be installed: `pdo_mysql`, `pdo_pgsql`, `pdo_sqlite` or `pdo_sqlsrv`. To write them into a
+database must be installed: `pdo_mysql`, `pdo_pgsql` or
+`pdo_sqlite`. When the group is on SQL Server or Oracle, which the translator has no tables for, set `$url` to a database
+of another kind: an SQLite file will do. To write them into a
 migration of your own instead, print the statements with `php spark icu-i18n:install --dump-sql`.
 
 ## Configuration

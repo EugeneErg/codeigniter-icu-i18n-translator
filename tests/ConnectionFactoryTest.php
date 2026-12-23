@@ -9,6 +9,7 @@ use EugeneErg\CodeIgniterIcuI18nTranslator\Database\ConnectionFactory;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 use function sys_get_temp_dir;
@@ -46,9 +47,9 @@ final class ConnectionFactoryTest extends TestCase
             ['driver' => 'pdo_pgsql', 'host' => 'db', 'user' => 'app', 'password' => '', 'dbname' => 'shop', 'port' => 5433, 'charset' => 'utf8'],
         ];
 
-        yield 'SQL Server, no port, no charset' => [
-            ['DBDriver' => 'SQLSRV', 'hostname' => 'db', 'username' => 'sa', 'password' => 'x', 'database' => 'shop', 'port' => '', 'charset' => ''],
-            ['driver' => 'pdo_sqlsrv', 'host' => 'db', 'user' => 'sa', 'password' => 'x', 'dbname' => 'shop'],
+        yield 'no port, no charset' => [
+            ['DBDriver' => 'MySQLi', 'hostname' => 'db', 'username' => 'app', 'password' => 'x', 'database' => 'shop', 'port' => '', 'charset' => ''],
+            ['driver' => 'pdo_mysql', 'host' => 'db', 'user' => 'app', 'password' => 'x', 'dbname' => 'shop'],
         ];
     }
 
@@ -69,11 +70,13 @@ final class ConnectionFactoryTest extends TestCase
     }
 
     #[Test]
-    public function aDriverWithoutPdoNeedsAUrl(): void
+    #[TestWith(['OCI8'])]
+    #[TestWith(['SQLSRV'])]
+    public function aDatabaseWithoutTablesOfTheTranslatorNeedsAUrl(string $driver): void
     {
-        $this->expectExceptionObject(new InvalidArgumentException('No PDO driver for the database driver "OCI8": set IcuI18n::$url to a Doctrine DBAL URL.'));
+        $this->expectExceptionObject(new InvalidArgumentException('The translator keeps its tables in MySQL, MariaDB, PostgreSQL or SQLite, not in the database of the driver "' . $driver . '": set IcuI18n::$url to the Doctrine DBAL URL of one.'));
 
-        ConnectionFactory::fromGroup(['DBDriver' => 'OCI8']);
+        ConnectionFactory::fromGroup(['DBDriver' => $driver]);
     }
 
     #[Test]
