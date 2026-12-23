@@ -25,8 +25,8 @@
   "require": {
     "php": "^8.2",
     "codeigniter4/framework": "^4.6",
-    "eugene-erg/dbal-icu-i18n-translator": "^2.1",
-    "eugene-erg/icu-i18n-translator": "^5.3",
+    "eugene-erg/dbal-icu-i18n-translator": "^2.3",
+    "eugene-erg/icu-i18n-translator": "^5.4",
     "eugene-erg/php-array-formatter-icu-i18n-translator": "^1.4",
     "eugene-erg/sync-icu-i18n-translator": "^2.2"
   },
