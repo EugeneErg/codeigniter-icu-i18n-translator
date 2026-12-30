@@ -41,7 +41,7 @@ class Services extends BaseService
 
         $config = self::settings();
 
-        return self::icuI18nStorage()->translator($config->providers(), $config->formatters(), glossary: new Glossary($config->keep, $config->terms));
+        return self::icuI18nStorage()->translator($config->providers(), $config->formatters(), glossary: new Glossary($config->keep, $config->terms), logger: static::logger());
     }
 
     /**

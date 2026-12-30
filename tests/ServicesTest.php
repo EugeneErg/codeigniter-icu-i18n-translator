@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use CodeIgniter\Config\BaseService as BaseServices;
 use CodeIgniter\Config\Factories;
 use CodeIgniter\Test\CIUnitTestCase;
 use Config\App;
@@ -16,6 +17,8 @@ use EugeneErg\IcuI18nTranslator\Translator;
 use EugeneErg\SyncIcuI18nTranslator\CatalogSync;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\Test;
+use Tests\Support\FailingTranslator;
+use Tests\Support\RecordingLogger;
 use Tests\Support\TestConfig;
 use Tests\Support\TestDatabase;
 
@@ -48,6 +51,19 @@ final class ServicesTest extends CIUnitTestCase
         $storage->schema()->install($storage->connection);
         $this->assertSame('Hallo', $translator->translateText('Hello', 'de', 'en'));
         $this->assertEquals(1, $storage->connection->fetchOne('SELECT COUNT(*) FROM icu_i18n_groups'));
+    }
+
+    #[Test]
+    public function aProviderThatFailsIsInTheLogOfTheApplication(): void
+    {
+        $logger = new RecordingLogger();
+        BaseServices::injectMock('logger', $logger);
+        Factories::injectMock('config', 'IcuI18n', new TestConfig(['Hello' => 'Hallo'], [new FailingTranslator()]));
+        $storage = Services::icuI18nStorage();
+        $storage->schema()->install($storage->connection);
+
+        $this->assertSame('Hallo', Services::icuI18nTranslator()->translateText('Hello', 'de', 'en'));
+        $this->assertSame(['Translation provider Tests\\Support\\FailingTranslator failed (en to de): wrong key'], $logger->records);
     }
 
     #[Test]

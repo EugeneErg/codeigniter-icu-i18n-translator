@@ -78,6 +78,9 @@ public function patterns(): array
 }
 ```
 
+A provider that fails (an expired key, a service that is down) is in the log of the application as a warning, though the
+next one translates.
+
 ## Translating app/Language
 
 ```bash
